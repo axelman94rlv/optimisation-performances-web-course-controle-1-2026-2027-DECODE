@@ -1,6 +1,8 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello CarouselController!{% endblock %}
+{% block title %}La Galaxie Boissières | Guitares Boissières{% endblock %}
+
+{% block description %}Bienvenue dans la Galaxie Boissières : découvrez en photos les guitares Boissières qui ont changé d'orbite, des modèles Saturne, Mars et Vénus.{% endblock %}
 
 {% block body %}
 
@@ -10,12 +12,12 @@
 		<h2 class="text-xl text-center">Ici gravitent les guitares Boissières qui ont changé d'orbite</h2>
 	</section>
 	{% for item in carousel %}
-	<section class="flex flex-row items-center justify-between w-full">
-		<div class="flex flex-col items-center justify-center space-y-6 w-5/12">
-			<h2 class="text-4xl uppercase">{{item.title | raw}}</h2>
+	<section class="flex flex-col md:flex-row items-center justify-between w-full gap-6">
+		<div class="flex flex-col items-center justify-center space-y-6 w-full md:w-5/12">
+			<h2 class="text-4xl uppercase">{{ item.title|striptags('<strong><a>')|raw }}</h2>
 			{{item.description | raw}}
 		</div>
-		<div class="flex flex-col items-center justify-center w-5/12 space-y-6">
+		<div class="flex flex-col items-center justify-center w-full md:w-5/12 space-y-6">
 			
 			{% set main = item.files[0].filename_disk|split('.')|first %}
 			<picture class="contents">
