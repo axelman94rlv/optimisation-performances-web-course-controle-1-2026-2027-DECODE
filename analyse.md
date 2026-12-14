@@ -65,3 +65,36 @@
 | ------------------------ | ----- | ----------- | -------------------- |
 | Score SEO                | 36    | 58          | 100                  |
 | robots.txt / sitemap.xml | 404   | 200         | 200                  |
+
+## Backend
+
+### H3 : requêtes SQL en boucle
+
+**Hypothèse** : le contrôleur fait une requête SQL par guitare et par image, au lieu de tout récupérer en une fois.
+
+- **Outils** : profiler Symfony
+- **Métriques** : nombre de requêtes SQL, temps passé en base, temps d'exécution, mémoire
+
+**Mesures** :
+
+- 164 requêtes SQL pour afficher 21 guitares, mais seulement 4 requêtes différentes répétées en boucle.
+- Une requête par modèle inutile : l'id du modèle est déjà connu.
+- Chaque image charge toutes les colonnes de l'objet chargé
+
+![Profiler Doctrine avant correction](docs/h3-profiler-avant.png)
+
+**Solution** :
+
+- **Une seule requête avec jointures** en sélectionnant que les colonnes utiles
+- **Regrouper les images par guitare en PHP** avec un tableau indexé par l'id de la guitare
+
+**Résultat** :
+
+| Métrique          | Avant | Après |
+| ----------------- | ----- | ----- |
+| Requêtes SQL      | 164   | 1     |
+| Temps SQL         | 21 ms | 1 ms  |
+| Temps d'exécution | 74 ms | 43 ms |
+| Mémoire           | 6 Mo  | 4 Mo  |
+
+![Profiler Doctrine après correction](docs/h3-profiler-apres.png)
