@@ -18,26 +18,27 @@ final class CarouselController extends AbstractController
         $galaxies = $galaxyRepository->findAll();
         $carousel = [];
 
-        foreach($galaxies as $galaxy) {
+        foreach ($galaxies as $galaxy) {
             $carouselItem = [
                 'title' => $galaxy->getTitle(),
                 'description' => $galaxy->getDescription(),
+                'alt' => trim(html_entity_decode(strip_tags($galaxy->getTitle()), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
             ];
-            
+
             $modele = $modelesRepository->find($galaxy->getModele());
             $modelesFiles = $modelesFilesRepository->findBy([
                 'modeles_id' => $modele->getId()
             ]);
             $files = [];
 
-            foreach($modelesFiles as $modelesFile) {
+            foreach ($modelesFiles as $modelesFile) {
                 $file = $directusFilesRepository->find($modelesFile->getDirectusFilesId());
                 $files[] = $file;
             }
             $carouselItem['files'] = $files;
             $carousel[] = $carouselItem;
         }
-        
+
         return $this->render('carousel/index.html.twig', [
             'carousel' => $carousel
         ]);
