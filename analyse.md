@@ -98,3 +98,34 @@
 | Mémoire           | 6 Mo  | 4 Mo  |
 
 ![Profiler Doctrine après correction](docs/h3-profiler-apres.png)
+
+### H4 : aucun cache HTTP
+
+**Hypothèse** : la page est identique pour tous les visiteurs, mais recalculée à chaque visite car sa il n'ya pas de mise en cache.
+
+- **Outils** : curl (en-têtes HTTP), ab (test de charge)
+- **Métriques** : en-tête `Cache-Control`, TTFB, requêtes par seconde
+
+**Mesures** :
+
+- En-tête `Cache-Control: no-cache, private` : ni le navigateur ni un CDN ne peuvent garder la page.
+- Avec 10 visiteurs simultanés, chaque requête prend 446 ms (22 requêtes/s).
+
+**Solution** :
+
+- **mise en cache pendant 1 h** (`Cache-Control: public, max-age=3600`)
+- **Activer le cache HTTP de Symfony en production**
+
+**Résultat** (cache Symfony activé, en local) :
+
+| Métrique                         | Avant  | Après |
+| -------------------------------- | ------ | ----- |
+| TTFB                             | 40 ms  | 8 ms  |
+| Requêtes/s (1 visiteur)          | 22     | 223   |
+| Temps par requête (10 visiteurs) | 446 ms | 23 ms |
+| Requêtes/s (10 visiteurs)        | 22     | 434   |
+
+### Autres
+
+- on est en mode dev donc la métrique seo n'est pas exacte
+- le serveur est au Canada. Si la clientèle est européenne, chaque aller retour réseau prendra plus de temps. L'idéal serait un CDN ou hébergement en Europe
